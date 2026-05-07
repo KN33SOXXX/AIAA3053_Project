@@ -7,9 +7,10 @@ This guide describes how to reproduce the taxi dispatch reinforcement learning e
 Use Python 3.10 or newer.
 
 ```bash
-cd path/to/your/AIAA3053_Project
-python -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/KN33SOXXX/AIAA3053_Project.git
+cd AIAA3053_Project
+conda create -n aiaa3053-rl python=3.11 -y
+conda activate aiaa3053-rl
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 ```
