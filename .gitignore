@@ -1,0 +1,7 @@
+__pycache__/
+finetune/
+outputs/
+visualizations/
+.codex
+presentation_8min.md
+proposal.tex
