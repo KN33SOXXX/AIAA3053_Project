@@ -1,7 +1,29 @@
+# Python caches and build artifacts
 __pycache__/
-finetune/
-outputs/
-visualizations/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments and local tooling
+.venv/
+venv/
+.env
+.env.*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .codex
+
+# Experiment outputs
+outputs/
+finetune/
+visualizations/
+runs/
+
+# Local report drafts or private course files
 presentation_8min.md
 proposal.tex

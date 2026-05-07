@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from src.artifacts import load_policy_artifacts, save_policy_artifacts
-from src.config import SimConfig
+from taxi_dispatch_rl.artifacts import load_policy_artifacts, save_policy_artifacts
+from taxi_dispatch_rl.config import SimConfig
 
 
 class ArtifactTests(unittest.TestCase):

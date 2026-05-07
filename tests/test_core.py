@@ -4,9 +4,9 @@ import unittest
 
 import numpy as np
 
-from src.config import AREA_TYPES, TIME_PERIODS, SimConfig, default_demand_means
-from src.environment import TaxiEnv
-from src.sarsa import NStepSarsaAgent, SarsaConfig
+from taxi_dispatch_rl.config import AREA_TYPES, TIME_PERIODS, SimConfig, default_demand_means
+from taxi_dispatch_rl.environment import TaxiEnv
+from taxi_dispatch_rl.sarsa import NStepSarsaAgent, SarsaConfig
 
 
 class CoreBehaviorTests(unittest.TestCase):

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from src.config import SimConfig
-from src.sarsa import NStepSarsaAgent, SarsaConfig
+from taxi_dispatch_rl.config import SimConfig
+from taxi_dispatch_rl.sarsa import NStepSarsaAgent, SarsaConfig
 
 
 class SarsaHistoryTests(unittest.TestCase):

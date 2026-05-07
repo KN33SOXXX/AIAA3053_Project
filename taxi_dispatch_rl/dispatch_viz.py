@@ -5,12 +5,15 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import tempfile
 from typing import Any
 
 import numpy as np
 from PIL import Image
 
-_mpl_config_dir = Path("outputs/.mplconfig")
+_mpl_config_dir = Path(
+    os.environ.get("MPLCONFIGDIR", Path(tempfile.gettempdir()) / "taxi_dispatch_rl_mplconfig")
+)
 _mpl_config_dir.mkdir(parents=True, exist_ok=True)
 os.environ.setdefault("MPLCONFIGDIR", str(_mpl_config_dir.resolve()))
 

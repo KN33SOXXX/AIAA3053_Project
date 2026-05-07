@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from src.config import SimConfig
-from src.q_learning import QLearningAgent
-from src.sarsa import SarsaConfig
+from taxi_dispatch_rl.config import SimConfig
+from taxi_dispatch_rl.q_learning import QLearningAgent
+from taxi_dispatch_rl.sarsa import SarsaConfig
 
 
 class QLearningTests(unittest.TestCase):

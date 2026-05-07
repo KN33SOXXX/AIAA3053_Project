@@ -4,8 +4,8 @@ import unittest
 
 import numpy as np
 
-from src.config import SimConfig
-from src.trace import run_policy_trace
+from taxi_dispatch_rl.config import SimConfig
+from taxi_dispatch_rl.trace import run_policy_trace
 
 
 class TraceTests(unittest.TestCase):

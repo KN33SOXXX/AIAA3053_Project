@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taxi-dispatch-rl"
+version = "0.1.0"
+description = "Tabular reinforcement learning experiments for a grid-based taxi dispatch problem."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "pillow>=10",
+    "streamlit>=1.35",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[project.scripts]
+taxi-dispatch-run = "taxi_dispatch_rl.experiment:main"
+taxi-dispatch-finetune = "taxi_dispatch_rl.nstep_finetune:main"
+taxi-dispatch-gif = "taxi_dispatch_rl.export_dispatch_gif:main"
+
+[tool.setuptools]
+packages = ["taxi_dispatch_rl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

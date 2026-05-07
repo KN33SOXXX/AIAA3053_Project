@@ -1,39 +1,125 @@
-# Taxi Dispatch Reinforcement Learning Project
+# Taxi Dispatch Reinforcement Learning
 
-This project simulates a 5x5 taxi dispatch system and compares:
+This repository contains a reproducible tabular reinforcement learning project for a 5x5 taxi dispatch environment. It compares random dispatch, stay, greedy-demand dispatch, n-step SARSA, and Q-learning under the same demand model, reward definition, and evaluation seeds.
 
-- Random Dispatch
-- Stay baseline
-- Greedy-demand baseline
-- n-step SARSA
-- Q-learning
+## Repository Layout
 
-Each taxi only observes the current time period and its current grid. Actions are dispatch target grids. If a taxi receives an order, it moves directly to the sampled destination and waits there for the next dispatch decision.
+```text
+taxi_dispatch_rl/        Python package with environment, policies, training, evaluation, and visualization code
+tests/                   Unit tests for core environment behavior, artifacts, tracing, SARSA, and Q-learning
+scripts/                 Optional maintenance scripts; local paths are placeholders such as path/to/your/...
+docs/                    Reproduction and project documentation
+main.py                  Backward-compatible wrapper for the main experiment
+run_nstep_finetune.py    Backward-compatible wrapper for n-step sensitivity experiments
+export_dispatch_gif.py   Backward-compatible wrapper for GIF exports
+app.py                   Backward-compatible wrapper for the Streamlit demo
+```
 
-## Environment
+Generated experiment files are written to ignored directories such as `outputs/`, `finetune/`, and `visualizations/`.
+
+## Installation
+
+Use Python 3.10 or newer.
+
+```bash
+cd path/to/your/AIAA3053_Project
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+For a minimal install without test tooling:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Quick Reproduction
+
+Run the main experiment with the default deterministic seed:
+
+```bash
+python main.py --n-steps 1 --output-dir outputs
+```
+
+The installed console command is equivalent:
+
+```bash
+taxi-dispatch-run --n-steps 1 --output-dir outputs
+```
+
+Useful options:
+
+```bash
+python main.py \
+  --seed 7 \
+  --n-steps 1 \
+  --num-taxis 20 \
+  --train-episodes 3000 \
+  --eval-episodes 100 \
+  --output-dir path/to/your/outputs
+```
+
+`--train-episodes` is the maximum number of RL training episodes. By default, SARSA and Q-learning use periodic greedy-policy evaluation and stop early after `--convergence-patience` checks without meaningful profit improvement. Add `--fixed-train-episodes` to force the exact episode count.
+
+See [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) for the full reproduction protocol.
+
+## Outputs
+
+The main experiment writes:
+
+- `city_grid.png`: city area-type layout.
+- `demand_by_period.png`: expected demand heatmaps for the four time periods.
+- `metrics_comparison.png`: service rate, empty rate, movement distance, and profit comparison.
+- `results.csv`: mean and standard deviation metrics across evaluation episodes.
+- `training_history.csv`: per-episode TD loss, training reward, and periodic evaluation profit.
+- `training_loss.png`: training TD loss curves.
+- `training_reward.png`: training reward curves.
+- `policies.npz`: saved SARSA and Q-learning Q-tables for visualization.
+
+## Visualization
+
+Export a rollout GIF:
+
+```bash
+python export_dispatch_gif.py \
+  --policy sarsa \
+  --model path/to/your/outputs/policies.npz \
+  --seed 42 \
+  --steps 96 \
+  --output path/to/your/visualizations/sarsa_dispatch.gif
+```
+
+Supported policies are `sarsa`, `qlearning`, `random`, `stay`, and `greedy`.
+
+Run the Streamlit demo after generating `outputs/policies.npz`:
+
+```bash
+streamlit run app.py
+```
+
+## n-step Sensitivity
+
+Run the SARSA `n` sweep:
+
+```bash
+python run_nstep_finetune.py --output-dir finetune
+```
+
+The default sweep is `n=1,2,3,4,5,6`; the best value by mean evaluation profit is written to `finetune/best_n.txt`.
+
+## Environment and Metrics
 
 - City: 5x5 grid with residential, work, restaurant, and unknown areas.
 - Time periods: morning peak, lunch, evening peak, dinner.
-- Episode steps: 96 steps per day (episode), representing 15-minute intervals (1440 min / 96 = 15 min).
-- Demand: sampled per grid as `mean + standard_normal_noise`. The sampled result is rounded to an integer and clipped at zero.
-- Demand scale: controlled directly in `src/config.py`. The default demand means sum to about 20 expected citywide orders per step, matching the default `num_taxis=20`.
-- Destination: sampled by origin area type and time period, then uniformly sampled among grids of the destination area type.
-- Vehicle state: current time period and current grid only.
+- Episode: one simulated day, 96 dispatch steps, 15 minutes per step.
+- Vehicle state: current time period and current grid.
 - Action: dispatch target grid.
 - Movement distance: Euclidean distance, `sqrt(dx^2 + dy^2)`.
-
-## Algorithms
-
-Baselines:
-
-- Random Dispatch: each taxi randomly chooses a target grid.
-- Stay: each taxi stays in its current grid.
-- Greedy-demand: each taxi moves to the closest grid among grids with highest expected demand for the current period.
-
-Reinforcement learning:
-
-- n-step SARSA: on-policy tabular control. It updates from the actual epsilon-greedy trajectory and uses the sampled action after `n` steps for bootstrapping.
-- Q-learning: off-policy tabular control. It uses epsilon-greedy for exploration but bootstraps with `max_a Q(s, a)`.
+- Service rate: served orders / generated orders.
+- Empty rate: taxi dispatches without successful pickup / taxi dispatches.
+- Profit: `40 * served_orders - movement_distance - 40`, where one episode is one day.
 
 Training reward is aligned with final profit:
 
@@ -41,99 +127,20 @@ Training reward is aligned with final profit:
 40 * served_orders - 1 * movement_distance - 40 / episode_steps
 ```
 
-Across one full episode, the sum of taxi rewards equals:
+Across one full episode, taxi rewards sum to:
 
 ```text
 40 * served_orders - movement_distance - 40 * num_taxis
 ```
 
-## Run
+## Tests
 
 ```bash
-python main.py --n-steps 1
+python -m pytest
 ```
 
-Useful options:
+or, without installing `pytest`:
 
 ```bash
-python main.py --n-steps 1 --train-episodes 1200 --eval-episodes 100 --num-taxis 20
+python -m unittest discover -s tests
 ```
-
-`--train-episodes` is the maximum number of RL training episodes. By default,
-SARSA and Q-learning stop early using periodic greedy-policy evaluation:
-every `--convergence-window` episodes, the current greedy policy is evaluated
-on fixed seeds, and training stops after `--convergence-patience` consecutive
-checks without meaningful profit improvement. Use `--fixed-train-episodes` to
-force the exact episode count.
-
-## Outputs
-
-The script writes these files to `outputs/`:
-
-- `city_grid.png`: city area-type layout.
-- `demand_by_period.png`: expected demand heatmaps for the four periods.
-- `metrics_comparison.png`: service rate, empty rate, movement distance, and profit comparison.
-- `results.csv`: mean and standard deviation metrics across evaluation episodes.
-- `training_history.csv`: per-episode TD loss, training reward, and periodic evaluation profit for SARSA and Q-learning.
-- `training_loss.png`: training TD loss curves.
-- `training_reward.png`: training reward curves.
-- `policies.npz`: saved SARSA and Q-learning Q-tables used by the visualization tools.
-
-## Visualization
-
-Export a rollout GIF:
-
-```bash
-python export_dispatch_gif.py --policy sarsa --model outputs/policies.npz --seed 42 --steps 96 --output visualizations/sarsa_dispatch.gif
-```
-
-Supported GIF policies are `sarsa`, `qlearning`, `random`, `stay`, and `greedy`.
-
-For a compact four-frame demo with one actual decision step per period:
-
-```bash
-python export_dispatch_gif.py --policy sarsa --one-step-per-period --output visualizations/sarsa_episode_1_one_step_per_period.gif
-```
-
-Run the online demo:
-
-```bash
-streamlit run app.py
-```
-
-The Streamlit demo loads `outputs/policies.npz`, replays one episode with the
-selected policy, and shows the taxi movements, dispatch arrows, passenger trips,
-step metrics, cumulative metrics, and the final experiment comparison table.
-If `outputs/policies.npz` is missing, run:
-
-```bash
-python main.py --n-steps 1
-```
-
-## n-step Finetune Experiment
-
-Run the sensitivity experiment for different SARSA `n` values:
-
-```bash
-python run_nstep_finetune.py
-```
-
-The default sweep is `n=1,2,3,4,5,6`; the best value is selected by evaluation
-profit and written to `finetune/best_n.txt`.
-
-This writes results to `finetune/`:
-
-- `nstep_training_history.csv`: per-episode TD loss, training reward, and periodic evaluation profit for each `n`.
-- `nstep_eval_results.csv`: evaluation metrics for each `n`.
-- `nstep_training_summary.csv`: convergence status and final training stats.
-- `best_n.txt`: best `n` by mean evaluation profit.
-- `nstep_training_loss.png`: mean squared TD error curves.
-- `nstep_training_reward.png`: training reward curves.
-- `nstep_eval_metrics.png`: service rate, empty rate, movement distance, and profit by `n`.
-
-## Metrics
-
-- Service rate: served orders / total generated orders.
-- Empty rate: taxi dispatches without successful pickup / total taxi dispatches.
-- Movement distance: Euclidean dispatch distance + Euclidean passenger-carrying distance.
-- Profit: `40 * served_orders - 1 * movement_distance - 40`, where one episode is one day.
